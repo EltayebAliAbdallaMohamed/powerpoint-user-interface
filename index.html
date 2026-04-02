@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Science Lesson - Text to Speech</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 4px;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            background: #fff;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dialogue-display {
+            text-align: center;
+            width: 100%;
+        }
+
+        .line-counter {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .speaker-display {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            min-height: 30px;
+        }
+
+        .speaker-teacher {
+            color: #d946a6;
+        }
+
+        .speaker-yuna {
+            color: #ec4899;
+        }
+
+        .speaker-felix {
+            color: #f59e0b;
+        }
+
+        .speaker-marcus {
+            color: #10b981;
+        }
+
+        .speaker-sophy {
+            color: #3b82f6;
+        }
+
+        .dialogue-text {
+            font-size: 20px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 30px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .controls-section {
+            background: #f3f4f6;
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .control-label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .control-group input[type="range"],
+        .control-group select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .control-group input[type="range"] {
+            width: 120px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speak-btn {
+            background-color: #667eea;
+            color: white;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .speak-btn:hover:not(:disabled) {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .speak-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .stop-btn {
+            background-color: #ef4444;
+            color: white;
+            min-width: 120px;
+            justify-content: center;
+        }
+
+        .stop-btn:hover:not(:disabled) {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .stop-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background-color: #10b981;
+            color: white;
+            min-width: 100px;
+            justify-content: center;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            border-radius: 5px;
+            color: #1e40af;
+            font-size: 14px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .icon {
+            font-size: 18px;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 30px;
+            text-align: center;
+            color: white;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .footer-instructions {
+            opacity: 0.9;
+            font-size: 13px;
+        }
+
+        .footer-credit {
+            opacity: 0.85;
+            font-size: 13px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .footer-copyright {
+            opacity: 0.75;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .dialogue-text {
+                font-size: 18px;
+                min-height: 80px;
+            }
+
+            .speaker-display {
+                font-size: 16px;
+            }
+
+            .button-container,
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group input[type="range"],
+            .control-group select {
+                width: 100%;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .footer {
+                padding: 15px 20px;
+            }
+
+            .footer-content {
+                font-size: 12px;
+            }
+
+            .footer-instructions {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Computer Science Lesson</h1>
+            <p>Unit Seven: Understanding the MS PowerPoint User Interface</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="line-counter">
+                Line <span id="currentLine">1</span> of <span id="totalLines">30</span>
+            </div>
+
+            <div class="dialogue-display">
+                <div class="speaker-display" id="speakerDisplay"></div>
+                <div class="dialogue-text" id="dialogueText"></div>
+            </div>
+
+            <div class="controls-section">
+                <div class="control-label">⚙️ Speech Settings</div>
+                <div class="control-group">
+                    <label>
+                        Speed:
+                        <input type="range" id="speedControl" min="0.5" max="2" step="0.1" value="1">
+                        <span id="speedValue">1x</span>
+                    </label>
+                    <label>
+                        Pitch:
+                        <input type="range" id="pitchControl" min="0.5" max="2" step="0.1" value="1">
+                        <span id="pitchValue">1x</span>
+                    </label>
+                    <label>
+                        Language:
+                        <select id="languageControl">
+                            <option value="en-US">English (US)</option>
+                            <option value="en-GB">English (UK)</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button class="speak-btn" id="speakBtn">
+                    <span class="icon">🔊</span> Speak
+                </button>
+                <button class="stop-btn" id="stopBtn" disabled>
+                    <span class="icon">⏹️</span> Stop
+                </button>
+            </div>
+
+            <div class="status" id="status"></div>
+        </div>
+
+        <div style="padding: 0 30px 20px;">
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn">
+                    <span class="icon">◀</span> Previous
+                </button>
+                <button class="nav-btn" id="nextBtn">
+                    <span class="icon">▶</span> Next
+                </button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-content">
+                <div class="footer-instructions">
+                    📌 Use arrow keys to navigate or click Previous/Next buttons. Press Spacebar to speak.
+                </div>
+                <div class="footer-credit">
+                    ✨ Created by: <strong>Eltayeb Mohamed</strong>
+                </div>
+                <div class="footer-copyright">
+                    © 2026 Computer Science Learning Platform. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dialogue = [
+            {
+                speaker: "Teacher",
+                text: "Welcome to Unit Seven! In this unit, we will learn about Microsoft PowerPoint. PowerPoint is different from Excel and Word. PowerPoint is for creating presentations. The question for Unit Seven is 'What is PowerPoint, what are its main features, and how do we use the PowerPoint user interface?' Let's begin with Yuna.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Yuna",
+                text: "What is PowerPoint used for? I know Excel is for spreadsheets and Word is for documents.",
+                class: "speaker-yuna"
+            },
+            {
+                speaker: "Teacher",
+                text: "Excellent question! PowerPoint is used for creating presentations. A presentation is a series of slides that you show to an audience. Each slide has information like text, images, and charts. You can present these slides on a screen or projector to teach, inform, or persuade people.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Felix",
+                text: "What is a slide?",
+                class: "speaker-felix"
+            },
+            {
+                speaker: "Teacher",
+                text: "A slide is one page or screen in a presentation. Think of slides like pages in a book. Each slide shows one idea or topic. You click to move from one slide to the next during your presentation. Most presentations have many slides connected together.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Marcus",
+                text: "Where is the ribbon in PowerPoint? Is it like Excel and Word?",
+                class: "speaker-marcus"
+            },
+            {
+                speaker: "Teacher",
+                text: "Great question! Yes, PowerPoint also has a ribbon at the top. It has tabs like Home, Insert, Design, Transitions, and Animations. The Home tab has formatting tools. The Insert tab lets you add images, charts, and shapes. The Design tab lets you change the look of your slides.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Sophy",
+                text: "What is the main editing area in PowerPoint?",
+                class: "speaker-sophy"
+            },
+            {
+                speaker: "Teacher",
+                text: "The main editing area is the slide pane in the middle. This is where you design and edit your slides. This is where you add text, images, and other content. You can see how your slide looks as you work on it.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Yuna",
+                text: "I see a panel on the left side. What is that?",
+                class: "speaker-yuna"
+            },
+            {
+                speaker: "Teacher",
+                text: "Good observation! The panel on the left is the slide thumbnail pane. It shows small pictures of all your slides. You can click on any slide thumbnail to select that slide and edit it. The thumbnail pane helps you see the overall structure of your presentation.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Felix",
+                text: "What is at the bottom of the PowerPoint window?",
+                class: "speaker-felix"
+            },
+            {
+                speaker: "Teacher",
+                text: "At the bottom is the status bar, just like in other Microsoft applications. The status bar shows information like the current slide number and the total number of slides. It also has zoom controls so you can make slides larger or smaller on your screen.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Marcus",
+                text: "Can we customize the background of slides?",
+                class: "speaker-marcus"
+            },
+            {
+                speaker: "Teacher",
+                text: "Absolutely! You can customize slides in many ways. You can change the background color or add a background image. You can apply a design theme to make all slides look professional and consistent. The Design tab on the ribbon has many themes to choose from.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Sophy",
+                text: "What is a design theme?",
+                class: "speaker-sophy"
+            },
+            {
+                speaker: "Teacher",
+                text: "A design theme is a preset design with colors, fonts, and layouts. Themes make your presentation look professional without spending hours designing. PowerPoint has many built-in themes. You can select a theme and it applies to all your slides at once.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Yuna",
+                text: "How do we add content to slides?",
+                class: "speaker-yuna"
+            },
+            {
+                speaker: "Teacher",
+                text: "You can add content using text boxes, images, charts, and shapes. You click in the text areas on the slide to type. You use the Insert tab to add images and charts. You can use the Drawing tools to add shapes and lines. PowerPoint is very flexible for adding content.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Felix",
+                text: "What are animations and transitions?",
+                class: "speaker-felix"
+            },
+            {
+                speaker: "Teacher",
+                text: "Transitions are effects that happen when you move from one slide to the next. They can make your presentation more interesting. Animations are effects that happen to objects on a slide. For example, text can fade in or images can slide across the screen. These are found on the Transitions and Animations tabs.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Marcus",
+                text: "What is the Presenter View?",
+                class: "speaker-marcus"
+            },
+            {
+                speaker: "Teacher",
+                text: "Presenter View is a special view for the person giving the presentation. When you give a presentation, the audience sees the slide. But on your computer, you see Presenter View. It shows the current slide, the next slide, your notes, and a timer. This helps you stay organized during your presentation.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Sophy",
+                text: "What are speaker notes?",
+                class: "speaker-sophy"
+            },
+            {
+                speaker: "Teacher",
+                text: "Speaker notes are reminders and talking points for each slide. You type notes below each slide that the audience cannot see. These notes help you remember what to say during your presentation. They are very useful for preparing your presentation.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Yuna",
+                text: "How do we view our presentation?",
+                class: "speaker-yuna"
+            },
+            {
+                speaker: "Teacher",
+                text: "PowerPoint has different view modes. Normal view is where you edit slides. Slide Sorter view shows all your slides as thumbnails so you can see the whole presentation at once. Slideshow view shows your presentation full screen. You press F5 or use the Slideshow tab to start a presentation.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Felix",
+                text: "What is the difference between PowerPoint and Word or Excel?",
+                class: "speaker-felix"
+            },
+            {
+                speaker: "Teacher",
+                text: "Good question! Word is for creating documents like essays and letters. Excel is for working with data and calculations. PowerPoint is for creating visual presentations to communicate ideas. Word focuses on text, Excel focuses on data, and PowerPoint focuses on visual slides and audience engagement.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Marcus",
+                text: "Can we print PowerPoint slides?",
+                class: "speaker-marcus"
+            },
+            {
+                speaker: "Teacher",
+                text: "Yes! You can print PowerPoint slides. You can print one slide per page, multiple slides per page, notes pages, or outlines. There are many print options. You use the File menu to access print options.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Sophy",
+                text: "Can we save presentations in different formats?",
+                class: "speaker-sophy"
+            },
+            {
+                speaker: "Teacher",
+                text: "Yes! You can save presentations in different formats. The default format is PPTX. You can also save as PDF, which is useful for sharing. You can save as video. You can save as image files. Different formats serve different purposes.",
+                class: "speaker-teacher"
+            },
+            {
+                speaker: "Teacher",
+                text: "So let me summarize Unit Seven. PowerPoint is for creating presentations made of slides. The ribbon has tabs for different tools. The slide pane in the middle is where you edit slides. The thumbnail pane on the left shows all slides. You can add text, images, charts, and shapes to slides. Themes make slides look professional. Transitions and animations make presentations more interesting. Presenter View helps during presentations. Understanding the PowerPoint interface helps you create effective presentations!",
+                class: "speaker-teacher"
+            }
+        ];
+
+        let currentIndex = 0;
+        let isPlaying = false;
+        let currentUtterance = null;
+
+        // Initialize the page
+        function initializePage() {
+            document.getElementById('totalLines').textContent = dialogue.length;
+            displayCurrentLine();
+            setupEventListeners();
+        }
+
+        // Display current line
+        function displayCurrentLine() {
+            const item = dialogue[currentIndex];
+            
+            document.getElementById('currentLine').textContent = currentIndex + 1;
+            document.getElementById('speakerDisplay').textContent = item.speaker + ':';
+            document.getElementById('speakerDisplay').className = `speaker-display ${item.class}`;
+            document.getElementById('dialogueText').textContent = item.text;
+
+            // Update progress bar
+            const progress = ((currentIndex + 1) / dialogue.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Update button states
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === dialogue.length - 1;
+
+            // Clear status when switching lines
+            updateStatus('');
+            stopSpeech();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('speakBtn').addEventListener('click', speakCurrentLine);
+            document.getElementById('stopBtn').addEventListener('click', stopSpeech);
+            document.getElementById('prevBtn').addEventListener('click', previousLine);
+            document.getElementById('nextBtn').addEventListener('click', nextLine);
+
+            document.getElementById('speedControl').addEventListener('input', (e) => {
+                document.getElementById('speedValue').textContent = e.target.value + 'x';
+            });
+
+            document.getElementById('pitchControl').addEventListener('input', (e) => {
+                document.getElementById('pitchValue').textContent = e.target.value + 'x';
+            });
+        }
+
+        // Navigate to previous line
+        function previousLine() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                displayCurrentLine();
+            }
+        }
+
+        // Navigate to next line
+        function nextLine() {
+            if (currentIndex < dialogue.length - 1) {
+                currentIndex++;
+                displayCurrentLine();
+            }
+        }
+
+        // Speak current line
+        function speakCurrentLine() {
+            const item = dialogue[currentIndex];
+            speakText(item.text, item.speaker);
+        }
+
+        // Speak text function
+        function speakText(text, speaker) {
+            if (isPlaying) {
+                stopSpeech();
+            }
+
+            const speedControl = document.getElementById('speedControl');
+            const pitchControl = document.getElementById('pitchControl');
+            const languageControl = document.getElementById('languageControl');
+
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.rate = parseFloat(speedControl.value);
+            currentUtterance.pitch = parseFloat(pitchControl.value);
+            currentUtterance.lang = languageControl.value;
+
+            currentUtterance.onstart = () => {
+                isPlaying = true;
+                document.getElementById('speakBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                updateStatus(`🔊 Speaking: ${speaker}`);
+            };
+
+            currentUtterance.onend = () => {
+                isPlaying = false;
+                document.getElementById('speakBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                updateStatus('');
+            };
+
+            currentUtterance.onerror = (event) => {
+                console.error('Speech error:', event);
+                updateStatus(`❌ Error: ${event.error}`);
+                document.getElementById('speakBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+            };
+
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        // Stop speech function
+        function stopSpeech() {
+            speechSynthesis.cancel();
+            isPlaying = false;
+            document.getElementById('speakBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            updateStatus('');
+        }
+
+        // Update status
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') previousLine();
+            if (e.key === 'ArrowRight') nextLine();
+            if (e.key === ' ') {
+                e.preventDefault();
+                if (!isPlaying) {
+                    speakCurrentLine();
+                }
+            }
+        });
+
+        // Initialize when page loads
+        window.addEventListener('load', initializePage);
+    </script>
+</body>
+</html>
